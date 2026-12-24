@@ -2,6 +2,7 @@ name: Check
 
 on:
   pull_request:
+    types: [opened, edited, reopened, synchronize]
 
 permissions:
   contents: read
@@ -39,8 +40,21 @@ jobs:
           pnpm check
           pnpm build
 
-      - name: Check action.yml against latest release
+      - name: Compare action.yml against the base branch
+        id: semver
         uses: ./
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+
+      - name: Require ! in the title of a breaking change
+        if: steps.semver.outputs.bump == 'major' && !startsWith(github.head_ref, 'release-please--')
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          [[ "$TITLE" =~ ^[a-z]+(\(.+\))?!: ]] && exit 0
+
+          echo "::error::action.yml breaks compatibility. Mark the title with ! (for example feat!: ...)."
+          exit 1
 
   bundle:
     name: Bundle

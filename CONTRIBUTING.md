@@ -21,8 +21,8 @@ major.
 
 ## Breaking changes
 
-Mark a breaking change with `!` in the title. `Check` runs this action on itself and warns when `action.yml` breaks
-compatibility with the latest release.
+Mark a breaking change with `!` in the title. `Check` runs this action on itself and fails when `action.yml` breaks
+compatibility with the base branch but the title has no `!`.
 
 > This check only inspects declared inputs, outputs, and runtime in `action.yml`. It cannot detect behavioral changes
 > when metadata is unchanged, so mark those manually with `!`.
