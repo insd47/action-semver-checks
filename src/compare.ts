@@ -1,21 +1,12 @@
-import type { Metadata } from './metadata.js';
+import type { Input, Metadata } from './metadata.js';
 
 export function compareMetadata(base: Metadata, head: Metadata): Change[] {
   const changes: Change[] = [];
   const found = (kind: Kind, name: string) => changes.push({ kind, name, level: rules[kind].level });
 
-  for (const [name, before] of Object.entries(base.inputs)) {
-    const after = head.inputs[name];
-
-    if (!after) found('input-removed', name);
-    else if (demands(after) && !demands(before)) found('input-required', name);
-    else if (!demands(before) && before.default !== after.default) found('input-default', name);
-  }
-
-  for (const [name, input] of Object.entries(head.inputs)) {
-    if (name in base.inputs) continue;
-
-    found(demands(input) ? 'input-required' : 'input-added', name);
+  for (const name of new Set([...Object.keys(base.inputs), ...Object.keys(head.inputs)])) {
+    const kind = inputChange(base.inputs[name], head.inputs[name]);
+    if (kind) found(kind, name);
   }
 
   for (const name of base.outputs) {
@@ -41,7 +32,16 @@ export function describeChange({ kind, name }: Change): string {
   return rules[kind].describe(name);
 }
 
-function demands(input: Metadata['inputs'][string]): boolean {
+function inputChange(before: Input | undefined, after: Input | undefined): Kind | null {
+  if (!after) return 'input-removed';
+  if (demands(after)) return before && demands(before) ? null : 'input-required';
+  if (!before) return 'input-added';
+  if (!demands(before) && before.default !== after.default) return 'input-default';
+
+  return null;
+}
+
+function demands(input: Input): boolean {
   return input.required && input.default === '';
 }
 
