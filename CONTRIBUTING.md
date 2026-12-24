@@ -9,7 +9,8 @@ Action Semver Checks is a TypeScript GitHub Action. `main` is protected, so all 
 - Pull requests are squash-merged. Keep the suggested commit title when merging (`<PR title> (#N)`); it becomes the
   commit on `main` and the changelog entry.
 - Commits inside a branch are free-form. Only the pull request title is kept.
-- The action runs from `dist/`, bundled from `src/` with ncc. Do not commit `dist/`; the release PR rebuilds it.
+- The action runs from `dist/`, bundled from `src/` with ncc. There is no need to commit `dist/`; the release PR
+  rebuilds it from source, whatever was committed.
 
 ## Pull request titles
 
@@ -34,8 +35,8 @@ Releases are automated with [Release Please](https://github.com/googleapis/relea
 
 1. When a PR that triggers a release (such as `feat` or `fix`) is merged, Release Please opens or updates a release PR
    (`chore: release vX.Y.Z`) with the next version and changelog.
-2. The `Bundle` check on the release PR builds `dist/` and commits it to the PR whenever the committed bundle is out
-   of date.
+2. Every push to `main` merges `main` into the open release PR, so it never falls behind. The `Bundle` check on the
+   release PR then builds `dist/` and commits it to the PR whenever the committed bundle is out of date.
 3. Merging the release PR creates the `vX.Y.Z` tag and GitHub release, and updates the major tag (such as `v1`) to point
    to it.
 
