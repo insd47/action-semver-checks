@@ -1,32 +1,17 @@
 import * as core from '@actions/core';
 import { readFile } from 'node:fs/promises';
 import { compareMetadata, describeChange, requiredBump } from './compare.js';
-import { fileAt, latestReleaseTag, shallowClone } from './git.js';
+import { fileAt, latestReleaseTag } from './git.js';
 import { parseMetadata } from './metadata.js';
-
-async function baseRef(): Promise<string | null> {
-  const base = core.getInput('base');
-  if (base) return base;
-
-  // Shallow clones omit tags and look the same as a repo with no releases.
-  if (await shallowClone()) {
-    throw new Error('Shallow clone detected; release tags may be missing. Check out with fetch-depth: 0.');
-  }
-
-  return latestReleaseTag();
-}
 
 async function main(): Promise<void> {
   const path = core.getInput('path');
+  const ref = core.getInput('base') || (await latestReleaseTag());
+
   const head = parseMetadata(await readFile(path, 'utf8'), path);
+  const base = ref ? parseMetadata(await fileAt(ref, path), `${path} at ${ref}`) : null;
 
-  const ref = await baseRef();
-  if (!ref) core.info('No vX.Y.Z tag found; treating as the first release.');
-
-  const source = ref && (await fileAt(ref, path));
-  if (ref && source === null) throw new Error(`Could not read ${path} at ${ref}.`);
-
-  const changes = source ? compareMetadata(parseMetadata(source, `${path} at ${ref}`), head) : [];
+  const changes = base ? compareMetadata(base, head) : [];
   const bump = requiredBump(changes);
 
   for (const change of changes) {
@@ -34,7 +19,8 @@ async function main(): Promise<void> {
     else core.info(describeChange(change));
   }
 
-  if (ref) core.info(`Compared against ${ref}: ${bump === 'none' ? 'no interface changes' : `${bump} changes`}.`);
+  if (!ref) core.info('No vX.Y.Z tag found; treating as the first release.');
+  else core.info(`Compared against ${ref}: ${bump === 'none' ? 'no interface changes' : `${bump} changes`}.`);
 
   core.setOutput('bump', bump);
   core.setOutput('changes', JSON.stringify(changes));
