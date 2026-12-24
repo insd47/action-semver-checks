@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/action-compat.iml" filepath="$PROJECT_DIR$/.idea/action-compat.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/action-semver-checks.iml" filepath="$PROJECT_DIR$/.idea/action-semver-checks.iml" />
     </modules>
   </component>
 </project>
