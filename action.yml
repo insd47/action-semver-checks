@@ -5,9 +5,6 @@ author: insd47
 inputs:
   base:
     description: Git ref to compare against. Defaults to the latest vX.Y.Z tag merged into HEAD.
-  path:
-    description: Path to the action metadata file.
-    default: action.yml
 
 outputs:
   bump:
