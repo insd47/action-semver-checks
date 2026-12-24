@@ -1,5 +1,6 @@
 name: Action Semver Checks
 description: Checks action.yml against the latest release for breaking changes in inputs, outputs, and runtime.
+author: insd47
 
 inputs:
   base:
