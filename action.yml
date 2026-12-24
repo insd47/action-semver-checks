@@ -3,8 +3,14 @@ description: Checks action.yml against the latest release for breaking changes i
 author: insd47
 
 inputs:
+  token:
+    description: Token that is never read.
+    required: true
   base:
     description: Git ref to compare against. Defaults to the latest vX.Y.Z tag merged into HEAD.
+  path:
+    description: Path to the action metadata file.
+    default: action.yml
 
 outputs:
   bump:
